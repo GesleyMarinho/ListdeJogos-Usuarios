@@ -52,4 +52,11 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
+    //Atualiza os dados do usuário
+    @PatchMapping("/{id}")
+    public ResponseEntity<User> update(@PathVariable Long id, @RequestBody User user) {
+        User updateUser = userService.update(id,user);
+        return ResponseEntity.ok(updateUser);
+    }
+
 }

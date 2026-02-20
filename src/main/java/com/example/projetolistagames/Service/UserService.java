@@ -7,8 +7,8 @@ import com.example.projetolistagames.Repository.UserRepository;
 import com.example.projetolistagames.Repository.ValidationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PathVariable;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -29,12 +29,12 @@ public class UserService {
         if (userRepository.findByEmail(user.getEmail()) != null) {
             throw new ValidationException("Email já cadastrado: " + user.getEmail());
         }
-        if(user.getIdade() == null) {
+        if (user.getIdade() == null) {
             throw new ValidationException("Idade é obrigatória");
         }
 
-        if(user.getIdade() <18){
-            throw  new ValidationException("Idade é menor que 18, não pode !");
+        if (user.getIdade() < 18) {
+            throw new ValidationException("Idade é menor que 18, não pode !");
         }
 
 
@@ -67,5 +67,37 @@ public class UserService {
 
         userRepository.save(user);
     }
+
+
+    // TODO: ajustar a atualização somente de um registro e não validar a idade;
+    public User update(Long id,User user) {
+
+        User usuarioExistente = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+
+        if(user.getName() != null) {
+            usuarioExistente.setName(user.getName());
+        }
+
+        if(user.getEmail() == null && !user.getEmail().trim().isEmpty()) {
+            usuarioExistente.setEmail(user.getEmail());
+        }
+
+        if(user.getPassword() != null && !user.getPassword().trim().isEmpty()) {
+            usuarioExistente.setPassword(user.getPassword());
+        }
+
+        if (user.getIdade() != null) {
+            // Valida idade >= 18
+            usuarioExistente.setIdade(user.getIdade());
+        }
+        //usuarioExistente.setIdade(user.getIdade());
+
+        if(user.getUserStatus() != null) {
+            usuarioExistente.setUserStatus(user.getUserStatus());
+        }
+       return userRepository.save(usuarioExistente);
+
+    }
+
 
 }
